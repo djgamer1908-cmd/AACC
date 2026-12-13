@@ -11,7 +11,7 @@
 
 :root{color-scheme:light;--navy:#345c78;--navy2:#547b96;--ink:#20394c;--muted:#718597;--paper:#f5f9fc;--white:#fff;--line:#e2ebf1;--teal:#70cbbb;--gold:#f2c979;--coral:#efaa9c;--blue:#a9c8ed;--shadow:0 18px 48px rgba(49,86,112,.10)}
 body{background:radial-gradient(ellipse at 12% 4%,#eaf5fb 0,transparent 36%),radial-gradient(ellipse at 92% 18%,#f4efff 0,transparent 30%),#f7fafc;color:var(--ink)}
-.topbar{background:rgba(255,255,255,.86);backdrop-filter:blur(16px);border-bottom-color:#e4edf3}
+.topbar{background:rgba(255,255,255,.86);backdrop-filter:blur(16px);border-bottom-color:#e4edf3}.topbar.is-hidden{display:none}
 .brand-mark{background:#e7f3f8;color:#397c88}
 .primary{background:linear-gradient(135deg,#477f9d,#386c8d);color:#fff;box-shadow:0 9px 22px rgba(59,111,143,.20)}
 .primary:hover{background:linear-gradient(135deg,#3e7391,#315f7d)}
@@ -159,7 +159,7 @@ innovation:{interest:"Combine ideas from different fields to solve a new problem
 };
 let student={name:"",grade:"",interest:[],strength:[],subject:[],workstyle:[]},ranked=[],currentCareer=0,spinning=false,rotation=0;
 window.challengeQuestions=[];window.challengeSelections=[];
-function goTo(n){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));const target=document.getElementById("screen"+n);if(!target)return;target.classList.add("active");document.getElementById("stepLabel").textContent=["","Welcome · 01 / 05","Your details · 02 / 05","Your profile · 03 / 05","Brain spark · 04 / 05","Career compass · 05 / 05"][n]||"";window.scrollTo({top:0,behavior:"smooth"})}
+function goTo(n){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));const target=document.getElementById("screen"+n);if(!target)return;target.classList.add("active");document.querySelector(".topbar")?.classList.toggle("is-hidden",[2,3,4].includes(n));document.getElementById("stepLabel").textContent=["","Welcome · 01 / 05","Your details · 02 / 05","Your profile · 03 / 05","Brain spark · 04 / 05","Career compass · 05 / 05"][n]||"";window.scrollTo({top:0,behavior:"smooth"})}
 function makeChecks(){Object.entries(options).forEach(([key,items])=>{const host=document.getElementById(key+"List");if(!host)return;host.innerHTML=items.map(item=>'<label class="check-option"><input type="checkbox" name="'+key+'" value="'+item.replace(/"/g,"&quot;")+'"><span>'+item+'</span></label>').join("")})}
 function saveDetails(){const name=document.getElementById("studentName").value.trim(),grade=document.querySelector('input[name="studentClass"]:checked');const error=document.getElementById("detailsError");if(!name){error.textContent="Please enter your name to continue.";return}if(!grade){error.textContent="Please choose your current class.";return}student.name=name;student.grade=grade.value;error.textContent="";goTo(3)}
 function collect(key){return [...document.querySelectorAll('input[name="'+key+'"]:checked')].map(x=>x.value)}
