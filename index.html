@@ -1640,16 +1640,6 @@ function scoreProfile(){
  }).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
  return applyRelativeMatchPercentages(list);
 }
-function assignUniqueMatchPercentages(list){
- list.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
- applyRelativeMatchPercentages(list);
-}
-function preliminaryRanking(){
- return careers.map(c=>({...c,score:["interest","strength","subject","workstyle"].reduce((sum,key)=>{
-  const selected=student[key]||[],matched=selected.filter(v=>(careerAffinity[key][v]||[]).includes(c.id)).length;
-  return sum+(selected.length?SCORE_WEIGHTS[key]*matched/selected.length:0);
- },0)})).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
-}
 const careerAnswerText={
 engineering:{interest:"Design a solution to a practical problem.",strength:"Plan and build a system that works.",subject:"Find a better way to build or power things.",workstyle:"Turn an idea into something people can use.",integrated:"Create a safer, smarter transport system."},
 technology:{interest:"Develop a useful app or AI tool.",strength:"Use logic to solve a digital problem.",subject:"Explore how data can reveal patterns.",workstyle:"Build and improve digital products.",integrated:"Create an AI tool that helps students learn."},
@@ -1942,9 +1932,6 @@ if (isProjectionRoute) {
   const root = document.getElementById("projection-root");
   const person = root.querySelector(".projection-person");
   const status = root.querySelector(".projection-status");
-  const params = new URLSearchParams(location.search);
-  const roomId = null;
-  const displayToken = null;
   let hideStatusTimer;
   function showStatus(message, persistent=false) {
     status.textContent = message;
