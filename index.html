@@ -2062,8 +2062,19 @@ if (isProjectionRoute) {
   let projectionGeneration = 0;
   try {
     const saved = localStorage.getItem("a2c2ProjectionGlobalPresenter");
-    if (saved) presenterSession = JSON.parse(saved);
-  } catch {}
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (typeof parsed?.presenterToken === "string" &&
+          /^[a-f0-9]{64}$/i.test(parsed.presenterToken)) {
+        presenterSession = parsed;
+      } else {
+        localStorage.removeItem("a2c2ProjectionGlobalPresenter");
+      }
+    }
+  } catch {
+    presenterSession = null;
+    try { localStorage.removeItem("a2c2ProjectionGlobalPresenter"); } catch {}
+  }
   function mountProjectionControls() {
     const details = document.getElementById("careerDetails");
     if (!details || !details.querySelector(".career-details-scroll")) return;
@@ -2125,8 +2136,17 @@ if (isProjectionRoute) {
       if (button) { button.disabled = true; button.textContent = "Connecting…"; }
       if (message) message.textContent = "Connecting projection automatically…";
       try {
-        if (!presenterSession) {
-          presenterSession = await callProjection({action:"setup_global"});
+        if (!presenterSession ||
+            typeof presenterSession.presenterToken !== "string" ||
+            !/^[a-f0-9]{64}$/i.test(presenterSession.presenterToken)) {
+          presenterSession = null;
+          try { localStorage.removeItem("a2c2ProjectionGlobalPresenter"); } catch {}
+          const createdSession = await callProjection({action:"setup_global"});
+          if (typeof createdSession?.presenterToken !== "string" ||
+              !/^[a-f0-9]{64}$/i.test(createdSession.presenterToken)) {
+            throw new Error("Projection setup did not return a valid presenter session. Please retry.");
+          }
+          presenterSession = createdSession;
           localStorage.setItem("a2c2ProjectionGlobalPresenter",JSON.stringify(presenterSession));
         }
         mountProjectionControls();
